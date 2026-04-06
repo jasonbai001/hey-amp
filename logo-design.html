@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hey Amp Logo Design</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0d0d0d;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            padding: 40px;
+        }
+
+        .logo-showcase {
+            text-align: center;
+        }
+
+        .logo-title {
+            color: #737373;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+        }
+
+        /* Logo Container */
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* SVG Logo Styles */
+        .logo-svg {
+            width: 120px;
+            height: 120px;
+        }
+
+        .logo-svg.large {
+            width: 200px;
+            height: 200px;
+        }
+
+        .logo-svg.small {
+            width: 48px;
+            height: 48px;
+        }
+
+        /* Logo with text */
+        .logo-brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand-text {
+            font-size: 48px;
+            font-weight: 600;
+            color: #fafafa;
+            letter-spacing: -1px;
+        }
+
+        .brand-text-small {
+            font-size: 24px;
+            font-weight: 600;
+            color: #fafafa;
+        }
+
+        /* Color variations */
+        .variation {
+            padding: 40px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .variation.dark {
+            background: #141414;
+            border: 1px solid #262626;
+        }
+
+        .variation.light {
+            background: #fafafa;
+        }
+
+        .variation-name {
+            font-size: 12px;
+            color: #737373;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* App icon mockup */
+        .app-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 100%);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Favicon size */
+        .favicon-demo {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .favicon-box {
+            width: 32px;
+            height: 32px;
+            background: #141414;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Animation */
+        .logo-animated {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Logo Design -->
+    <div class="logo-showcase">
+        <div class="logo-title">Primary Logo</div>
+        <div class="logo-container">
+            <!-- A + Rocket Logo SVG -->
+            <svg class="logo-svg large logo-animated" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Definitions for gradients -->
+                <defs>
+                    <linearGradient id="rocketGradient" x1="50%" y1="0%" x2="50%" y2="100%">
+                        <stop offset="0%" style="stop-color:#22d3ee"/>
+                        <stop offset="100%" style="stop-color:#0891b2"/>
+                    </linearGradient>
+                    <linearGradient id="flameGradient" x1="50%" y1="100%" x2="50%" y2="0%">
+                        <stop offset="0%" style="stop-color:#f97316"/>
+                        <stop offset="50%" style="stop-color:#eab308"/>
+                        <stop offset="100%" style="stop-color:#22d3ee"/>
+                    </linearGradient>
+                </defs>
+                
+                <!-- Rocket Body (A shape) -->
+                <path d="M50 8 
+                         L20 75 
+                         L35 75 
+                         L42 58 
+                         L58 58 
+                         L65 75 
+                         L80 75 
+                         L50 8Z" 
+                      fill="url(#rocketGradient)"/>
+                
+                <!-- Inner cutout to make it look like A -->
+                <path d="M50 28 
+                         L60 52 
+                         L40 52 
+                         L50 28Z" 
+                      fill="#0d0d0d"/>
+                
+                <!-- Crossbar of A -->
+                <rect x="38" y="52" width="24" height="6" fill="url(#rocketGradient)"/>
+                
+                <!-- Rocket flames -->
+                <path d="M42 76 
+                         L50 92 
+                         L58 76 
+                         L54 76 
+                         L50 84 
+                         L46 76 
+                         L42 76Z" 
+                      fill="url(#flameGradient)"/>
+                
+                <!-- Window/Cockpit -->
+                <circle cx="50" cy="38" r="6" fill="#0d0d0d"/>
+                <circle cx="50" cy="38" r="4" fill="#22d3ee" opacity="0.6"/>
+            </svg>
+            
+            <div class="logo-brand">
+                <svg class="logo-svg small" viewBox="0 0 100 100" fill="none">
+                    <path d="M50 8L20 75L35 75L42 58L58 58L65 75L80 75L50 8Z" fill="#22d3ee"/>
+                    <path d="M50 28L60 52L40 52L50 28Z" fill="#0d0d0d"/>
+                    <rect x="38" y="52" width="24" height="6" fill="#22d3ee"/>
+                    <path d="M42 76L50 92L58 76L54 76L50 84L46 76L42 76Z" fill="#f97316"/>
+                    <circle cx="50" cy="38" r="6" fill="#0d0d0d"/>
+                </svg>
+                <span class="brand-text">Amp</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Variations -->
+    <div style="display: flex; gap: 40px; flex-wrap: wrap; justify-content: center;">
+        <!-- Dark Version -->
+        <div class="variation dark">
+            <div class="variation-name">Dark Background</div>
+            <svg class="logo-svg" viewBox="0 0 100 100" fill="none">
+                <path d="M50 8L20 75L35 75L42 58L58 58L65 75L80 75L50 8Z" fill="#22d3ee"/>
+                <path d="M50 28L60 52L40 52L50 28Z" fill="#141414"/>
+                <rect x="38" y="52" width="24" height="6" fill="#22d3ee"/>
+                <path d="M42 76L50 92L58 76L54 76L50 84L46 76L42 76Z" fill="#f97316"/>
+                <circle cx="50" cy="38" r="6" fill="#141414"/>
+            </svg>
+        </div>
+
+        <!-- Light Version -->
+        <div class="variation light">
+            <div class="variation-name" style="color:#a3a3a3">Light Background</div>
+            <svg class="logo-svg" viewBox="0 0 100 100" fill="none">
+                <path d="M50 8L20 75L35 75L42 58L58 58L65 75L80 75L50 8Z" fill="#0891b2"/>
+                <path d="M50 28L60 52L40 52L50 28Z" fill="#fafafa"/>
+                <rect x="38" y="52" width="24" height="6" fill="#0891b2"/>
+                <path d="M42 76L50 92L58 76L54 76L50 84L46 76L42 76Z" fill="#ea580c"/>
+                <circle cx="50" cy="38" r="6" fill="#fafafa"/>
+            </svg>
+        </div>
+
+        <!-- App Icon -->
+        <div class="variation dark">
+            <div class="variation-name">App Icon</div>
+            <div class="app-icon">
+                <svg width="80" height="80" viewBox="0 0 100 100" fill="none">
+                    <path d="M50 8L20 75L35 75L42 58L58 58L65 75L80 75L50 8Z" fill="#22d3ee"/>
+                    <path d="M50 28L60 52L40 52L50 28Z" fill="#0d0d0d"/>
+                    <rect x="38" y="52" width="24" height="6" fill="#22d3ee"/>
+                    <path d="M42 76L50 92L58 76L54 76L50 84L46 76L42 76Z" fill="#f97316"/>
+                    <circle cx="50" cy="38" r="6" fill="#0d0d0d"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Favicon Sizes -->
+    <div class="logo-showcase">
+        <div class="logo-title">Favicon Sizes</div>
+        <div class="favicon-demo">
+            <div class="favicon-box">
+                <svg width="20" height="20" viewBox="0 0 100 100" fill="none">
+                    <path d="M50 8L20 75L35 75L42 58L58 58L65 75L80 75L50 8Z" fill="#22d3ee"/>
+                    <path d="M50 28L60 52L40 52L50 28Z" fill="#141414"/>
+                    <rect x="38" y="52" width="24" height="6" fill="#22d3ee"/>
+                </svg>
+            </div>
+            <div class="favicon-box" style="width:24px;height:24px;border-radius:6px;">
+                <svg width="16" height="16" viewBox="0 0 100 100" fill="none">
+                    <path d="M50 8L20 75L35 75L42 58L58 58L65 75L80 75L50 8Z" fill="#22d3ee"/>
+                    <path d="M50 28L60 52L40 52L50 28Z" fill="#141414"/>
+                </svg>
+            </div>
+            <div class="favicon-box" style="width:16px;height:16px;border-radius:4px;">
+                <svg width="12" height="12" viewBox="0 0 100 100" fill="none">
+                    <path d="M50 8L20 75L35 75L42 58L58 58L65 75L80 75L50 8Z" fill="#22d3ee"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Info -->
+    <div style="color: #737373; font-size: 14px; text-align: center; max-width: 600px;">
+        <p style="margin-bottom: 10px;"><strong>Logo Concept:</strong> Letter "A" formed by rocket silhouette</p>
+        <p>Colors: Cyan (#22d3ee) for tech, Orange (#f97316) for energy/flame</p>
+        <p style="margin-top: 20px; font-size: 12px;">SVG format - scalable for all use cases</p>
+    </div>
+</body>
+</html>

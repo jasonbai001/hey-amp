@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hey Amp + Real Agent API</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #12121a 50%, #0f0f1a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            background: rgba(10,10,15,0.9);
+        }
+        
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .logo { font-size: 28px; }
+        .brand-text { font-size: 20px; font-weight: 700; }
+        .brand-subtitle { font-size: 12px; color: #8b949e; margin-left: 8px; }
+        
+        .api-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: rgba(0,255,136,0.1);
+            border-radius: 20px;
+            border: 1px solid rgba(0,255,136,0.3);
+            font-size: 13px;
+            color: #00ff88;
+        }
+        
+        .api-status.error {
+            background: rgba(255,68,68,0.1);
+            border-color: rgba(255,68,68,0.3);
+            color: #ff4444;
+        }
+        
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .pulse-dot.error { background: #ff4444; }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+        
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 200px;
+        }
+        
+        .message {
+            display: flex;
+            margin-bottom: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.user { justify-content: flex-end; }
+        .message.amp { justify-content: flex-start; }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin: 0 10px;
+            flex-shrink: 0;
+        }
+        
+        .message.amp .avatar {
+            background: linear-gradient(135deg, rgba(0,212,255,0.3), rgba(139,92,246,0.3));
+        }
+        
+        .message.user .avatar {
+            background: rgba(139,92,246,0.3);
+        }
+        
+        .bubble {
+            max-width: 75%;
+            padding: 16px 20px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        .message.user .bubble {
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message.amp .bubble {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .agent-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0,212,255,0.15);
+            border: 1px solid rgba(0,212,255,0.3);
+            color: #00d4ff;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #8b949e;
+            font-size: 14px;
+        }
+        
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-top-color: #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .input-area {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10,10,15,0.98);
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding: 16px 20px;
+            padding-bottom: 30px;
+        }
+        
+        .agent-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+        
+        .agent-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        
+        .agent-chip:hover, .agent-chip.active {
+            background: rgba(0,212,255,0.15);
+            border-color: rgba(0,212,255,0.5);
+            color: #00d4ff;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 8px 8px 8px 20px;
+        }
+        
+        .input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        .input-wrapper input::placeholder {
+            color: #8b949e;
+        }
+        
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #00d4ff, #8b5cf6);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .error-message {
+            background: rgba(255,68,68,0.1);
+            border: 1px solid rgba(255,68,68,0.3);
+            color: #ff4444;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        
+        .demo-badge {
+            position: fixed;
+            top: 80px;
+            left: 20px;
+            background: linear-gradient(135deg, rgba(0,212,255,0.3), rgba(139,92,246,0.3));
+            border: 1px solid rgba(0,212,255,0.5);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-badge">⚡ 真实 API 连接版</div>
+    
+    <header class="header">
+        <div class="brand">
+            <span class="logo">🚀</span>
+            <span class="brand-text">Hey Amp</span>
+            <span class="brand-subtitle">+ Real Agent API</span>
+        </div>
+        <div class="api-status" id="apiStatus">
+            <span class="pulse-dot"></span>
+            <span>API Connected</span>
+        </div>
+    </header>
+    
+    <div class="chat-container" id="chatContainer">
+        <div class="message amp">
+            <div class="avatar">🤖</div>
+            <div class="bubble">
+                <div class="agent-badge">🎭 Orchestrator</div>
+                <div>Hey Amp 已连接到真实的 Agent API！</div>
+                <div style="margin-top: 12px; font-size: 14px; color: #8b949e;">
+                    现在可以调用真实的 Amplifies AI Agent：<br>
+                    ✍️ Copywriter - 生成真实文案<br>
+                    🔍 Researcher - 市场研究分析<br>
+                    🖼️ Visual Designer - AI 图像生成<br>
+                    📊 Data Analyst - 数据分析<br>
+                    🔍 SEO - 搜索优化建议<br>
+                    📱 Social Media - 社媒运营
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="input-area">
+        <div class="agent-selector" id="agentSelector"></div>
+        <div class="input-wrapper">
+            <input type="text" id="messageInput" placeholder="选择 Agent 并输入需求..." onkeypress="handleKeyPress(event)">
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:3457';
+        let selectedAgent = null;
+        let isLoading = false;
+        
+        const agents = [
+            { key: 'copywriter', icon: '✍️', name: '文案', desc: '生成文案' },
+            { key: 'researcher', icon: '🔍', name: '研究', desc: '市场分析' },
+            { key: 'visual-designer', icon: '🖼️', name: '设计', desc: 'AI图像' },
+            { key: 'data-analyst', icon: '📊', name: '数据', desc: '数据分析' },
+            { key: 'seo', icon: '🔍', name: 'SEO', desc: '搜索优化' },
+            { key: 'social-media', icon: '📱', name: '社媒', desc: '社媒运营' }
+        ];
+        
+        // 初始化 Agent 选择器
+        function initAgentSelector() {
+            const container = document.getElementById('agentSelector');
+            agents.forEach(agent => {
+                const chip = document.createElement('div');
+                chip.className = 'agent-chip';
+                chip.innerHTML = `${agent.icon} ${agent.name}`;
+                chip.onclick = () => selectAgent(agent, chip);
+                container.appendChild(chip);
+            });
+        }
+        
+        // 选择 Agent
+        function selectAgent(agent, element) {
+            selectedAgent = agent;
+            document.querySelectorAll('.agent-chip').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('messageInput').placeholder = `${agent.desc} - 输入您的需求...`;
+        }
+        
+        // 检查 API 状态
+        async function checkApiStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/api/health`);
+                const data = await response.json();
+                if (data.status === 'ok') {
+                    document.getElementById('apiStatus').innerHTML = `
+                        <span class="pulse-dot"></span>
+                        <span>API Connected (${data.agents} Agents)</span>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('apiStatus').classList.add('error');
+                document.getElementById('apiStatus').innerHTML = `
+                    <span class="pulse-dot error"></span>
+                    <span>API Disconnected</span>
+                `;
+                addErrorMessage('无法连接到 Agent API，请确保服务器已启动 (port 3457)');
+            }
+        }
+        
+        // 添加错误消息
+        function addErrorMessage(text) {
+            const container = document.getElementById('chatContainer');
+            const div = document.createElement('div');
+            div.className = 'error-message';
+            div.textContent = text;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        // 添加消息
+        function addMessage(text, isUser = false, agent = null, isLoading = false) {
+            const container = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'amp'}`;
+            
+            if (isLoading) {
+                messageDiv.innerHTML = `
+                    <div class="avatar">🤖</div>
+                    <div class="bubble">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <span>${text}</span>
+                        </div>
+                    </div>
+                `;
+                messageDiv.id = 'loadingMessage';
+            } else if (isUser) {
+                messageDiv.innerHTML = `
+                    <div class="bubble">${text}</div>
+                    <div class="avatar">👤</div>
+                `;
+            } else {
+                const agentName = agent ? agent.name : 'Amp';
+                const agentIcon = agent ? agent.icon : '🤖';
+                messageDiv.innerHTML = `
+                    <div class="avatar">${agentIcon}</div>
+                    <div class="bubble">
+                        <div class="agent-badge">${agentIcon} ${agentName}</div>
+                        <div>${text}</div>
+                    </div>
+                `;
+            }
+            
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+            return messageDiv;
+        }
+        
+        // 发送消息
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text || isLoading) return;
+            
+            if (!selectedAgent) {
+                addErrorMessage('请先选择一个 Agent');
+                return;
+            }
+            
+            addMessage(text, true);
+            input.value = '';
+            
+            // 显示加载状态
+            isLoading = true;
+            document.getElementById('sendBtn').disabled = true;
+            addMessage('正在调用 ' + selectedAgent.name + '...', false, null, true);
+            
+            try {
+                // 准备请求参数
+                let params = {};
+                switch (selectedAgent.key) {
+                    case 'copywriter':
+                        params = { topic: text, platform: 'xiaohongshu', style: 'casual' };
+                        break;
+                    case 'researcher':
+                        params = { query: text, type: 'market' };
+                        break;
+                    case 'visual-designer':
+                        params = { prompt: text, style: 'modern', count: 1 };
+                        break;
+                    case 'data-analyst':
+                        params = { data: text.split('\n'), analysisType: 'summary' };
+                        break;
+                    case 'seo':
+                        params = { keyword: text, url: '' };
+                        break;
+                    case 'social-media':
+                        params = { platform: 'xiaohongshu', content: text };
+                        break;
+                }
+                
+                // 调用 API
+                const response = await fetch(`${API_BASE}/api/agents/${selectedAgent.key}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(params)
+                });
+                
+                const data = await response.json();
+                
+                // 移除加载消息
+                const loadingMsg = document.getElementById('loadingMessage');
+                if (loadingMsg) loadingMsg.remove();
+                
+                // 格式化回复
+                let reply = '';
+                if (data.content) {
+                    reply = data.content.replace(/\n/g, '<br>');
+                } else if (data.findings) {
+                    reply = data.findings.map(f => `<strong>${f.title}</strong><br>${f.content}`).join('<br><br>');
+                } else if (data.images) {
+                    reply = `✨ 已生成 ${data.images.length} 张图像<br>💰 预计成本: $${data.totalCost}`;
+                } else if (data.insights) {
+                    reply = data.insights.map(i => `📊 ${i.description}`).join('<br>');
+                } else {
+                    reply = JSON.stringify(data, null, 2).replace(/\n/g, '<br>');
+                }
+                
+                addMessage(reply, false, selectedAgent);
+                
+            } catch (error) {
+                const loadingMsg = document.getElementById('loadingMessage');
+                if (loadingMsg) loadingMsg.remove();
+                addErrorMessage('API 调用失败: ' + error.message);
+            } finally {
+                isLoading = false;
+                document.getElementById('sendBtn').disabled = false;
+            }
+        }
+        
+        // 键盘事件
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') sendMessage();
+        }
+        
+        // 初始化
+        initAgentSelector();
+        checkApiStatus();
+        setInterval(checkApiStatus, 30000); // 每30秒检查一次
+    </script>
+</body>
+</html>

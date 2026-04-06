@@ -1,0 +1,24 @@
+services:
+  # Backend API Service
+  - type: web
+    name: hey-amp-api
+    runtime: node
+    buildCommand: npm install
+    startCommand: node final-api-server.js
+    envVars:
+      - key: GEMINI_API_KEY
+        value: AIzaSyCYGylIvnOeS2MzrFAkHu4CGLufOfE3Pqw
+      - key: PORT
+        value: 10000
+    plan: free
+
+  # Frontend Static Site
+  - type: web
+    name: hey-amp-web
+    runtime: static
+    buildCommand: echo "Building frontend..."
+    staticPublishPath: .
+    envVars:
+      - key: API_URL
+        value: https://hey-amp-api.onrender.com
+    plan: free

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hey Amp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0d0d0d;
+            --bg-secondary: #141414;
+            --bg-tertiary: #1a1a1a;
+            --border: #262626;
+            --text-primary: #fafafa;
+            --text-secondary: #a3a3a3;
+            --text-tertiary: #737373;
+            --accent: #22d3ee;
+            --accent-dim: rgba(34, 211, 238, 0.1);
+            --hover: #262626;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Header - Minimal */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(13, 13, 13, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 500;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-icon-svg {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-link {
+            padding: 8px 14px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            border-radius: 6px;
+            transition: all 0.15s;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background: var(--hover);
+        }
+
+        /* Main Layout */
+        .main {
+            padding-top: 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Hero Section - Clean Centered */
+        .hero {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 600;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 40px;
+            max-width: 500px;
+        }
+
+        /* Search Box - Perplexity Style */
+        .search-container {
+            width: 100%;
+            max-width: 700px;
+            position: relative;
+        }
+
+        .search-box {
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 16px;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.2s;
+            resize: none;
+            min-height: 56px;
+            max-height: 200px;
+        }
+
+        .search-box:focus {
+            border-color: var(--accent);
+            background: var(--bg-tertiary);
+        }
+
+        .search-box::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .search-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding: 0 4px;
+        }
+
+        .search-modes {
+            display: flex;
+            gap: 8px;
+        }
+
+        .mode-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .mode-btn:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+        }
+
+        .mode-btn.active {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .submit-btn {
+            width: 36px;
+            height: 36px;
+            background: var(--accent);
+            border: none;
+            border-radius: 8px;
+            color: var(--bg-primary);
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .submit-btn:hover {
+            background: #67e8f9;
+        }
+
+        /* Quick Prompts */
+        .quick-prompts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 24px;
+            justify-content: center;
+        }
+
+        .quick-prompt {
+            padding: 10px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .quick-prompt:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+
+        /* Chat Interface */
+        .chat-interface {
+            display: none;
+            flex: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 24px;
+        }
+
+        .chat-interface.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 100px;
+        }
+
+        .message {
+            margin-bottom: 24px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .message-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .message.assistant .message-avatar {
+            background: var(--accent-dim);
+            color: var(--accent);
+        }
+
+        .message.user .message-avatar {
+            background: var(--hover);
+        }
+
+        .message-author {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .message-content {
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--text-primary);
+            padding-left: 38px;
+        }
+
+        .message-content p {
+            margin-bottom: 12px;
+        }
+
+        .message-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Input Area Fixed Bottom */
+        .input-fixed {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, var(--bg-primary) 80%, transparent);
+            padding: 20px;
+            display: none;
+        }
+
+        .input-fixed.active {
+            display: block;
+        }
+
+        .input-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Sources Section - Perplexity Style */
+        .sources {
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .sources-title {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .source-list {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .source-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .source-icon {
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            padding: 20px 0;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .loading-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: bounce 1.4s ease-in-out infinite both;
+        }
+
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-tertiary);
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .hero-title {
+                font-size: 32px;
+            }
+            
+            .hero-subtitle {
+                font-size: 16px;
+            }
+            
+            .quick-prompts {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <!-- A + Rocket Logo SVG -->
+            <svg class="logo-icon-svg" width="28" height="28" viewBox="0 0 100 100" fill="none">
+                <defs>
+                    <linearGradient id="rocketGradient" x1="50%" y1="0%" x2="50%" y2="100%">
+                        <stop offset="0%" style="stop-color:#22d3ee"/>
+                        <stop offset="100%" style="stop-color:#0891b2"/>
+                    </linearGradient>
+                    <linearGradient id="flameGradient" x1="50%" y1="100%" x2="50%" y2="0%">
+                        <stop offset="0%" style="stop-color:#f97316"/>
+                        <stop offset="50%" style="stop-color:#eab308"/>
+                        <stop offset="100%" style="stop-color:#22d3ee"/>
+                    </linearGradient>
+                </defs>
+                <path d="M50 8L20 75L35 75L42 58L58 58L65 75L80 75L50 8Z" fill="url(#rocketGradient)"/>
+                <path d="M50 28L60 52L40 52L50 28Z" fill="#0d0d0d"/>
+                <rect x="38" y="52" width="24" height="6" fill="url(#rocketGradient)"/>
+                <path d="M42 76L50 92L58 76L54 76L50 84L46 76L42 76Z" fill="url(#flameGradient)"/>
+                <circle cx="50" cy="38" r="6" fill="#0d0d0d"/>
+                <circle cx="50" cy="38" r="4" fill="#22d3ee" opacity="0.6"/>
+            </svg>
+            <span>Hey Amp</span>
+        </div>
+        <nav class="nav-links">
+            <a href="#" class="nav-link">New</a>
+            <a href="#" class="nav-link">Library</a>
+        </nav>
+    </header>
+
+    <main class="main">
+        <!-- Hero / Search -->
+        <section class="hero" id="hero">
+            <!-- Large Logo -->
+            <svg class="hero-logo" width="80" height="80" viewBox="0 0 100 100" fill="none" style="margin-bottom: 24px;">
+                <defs>
+                    <linearGradient id="heroRocketGradient" x1="50%" y1="0%" x2="50%" y2="100%">
+                        <stop offset="0%" style="stop-color:#22d3ee"/>
+                        <stop offset="100%" style="stop-color:#0891b2"/>
+                    </linearGradient>
+                    <linearGradient id="heroFlameGradient" x1="50%" y1="100%" x2="50%" y2="0%">
+                        <stop offset="0%" style="stop-color:#f97316"/>
+                        <stop offset="50%" style="stop-color:#eab308"/>
+                        <stop offset="100%" style="stop-color:#22d3ee"/>
+                    </linearGradient>
+                </defs>
+                <path d="M50 8L20 75L35 75L42 58L58 58L65 75L80 75L50 8Z" fill="url(#heroRocketGradient)"/>
+                <path d="M50 28L60 52L40 52L50 28Z" fill="#0d0d0d"/>
+                <rect x="38" y="52" width="24" height="6" fill="url(#heroRocketGradient)"/>
+                <path d="M42 76L50 92L58 76L54 76L50 84L46 76L42 76Z" fill="url(#heroFlameGradient)"/>
+                <circle cx="50" cy="38" r="6" fill="#0d0d0d"/>
+                <circle cx="50" cy="38" r="4" fill="#22d3ee" opacity="0.6"/>
+            </svg>
+            <h1 class="hero-title">What do you want to know?</h1>
+            <p class="hero-subtitle">Your AI companion for research, writing, and analysis. Powered by Google Gemini.</p>
+            
+            <div class="search-container">
+                <textarea class="search-box" id="searchInput" placeholder="Ask anything..." rows="1"></textarea>
+                <div class="search-actions">
+                    <div class="search-modes">
+                        <button class="mode-btn active">💬 Chat</button>
+                        <button class="mode-btn">✍️ Write</button>
+                        <button class="mode-btn">🔍 Research</button>
+                    </div>
+                    <button class="submit-btn" onclick="submitQuery()">→</button>
+                </div>
+            </div>
+
+            <div class="quick-prompts">
+                <button class="quick-prompt" onclick="setQuery('Help me write a blog post about AI')">Write a blog post</button>
+                <button class="quick-prompt" onclick="setQuery('Analyze current market trends')">Market analysis</button>
+                <button class="quick-prompt" onclick="setQuery('Summarize the key points')">Summarize text</button>
+                <button class="quick-prompt" onclick="setQuery('Generate creative ideas')">Creative ideas</button>
+            </div>
+        </section>
+
+        <!-- Chat Interface -->
+        <section class="chat-interface" id="chatInterface">
+            <div class="messages" id="messages"></div>
+        </section>
+
+        <!-- Fixed Input -->
+        <div class="input-fixed" id="inputFixed">
+            <div class="input-container">
+                <textarea class="search-box" id="followUpInput" placeholder="Ask follow-up..." rows="1"></textarea>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        Hey Amp may make mistakes. Please verify important information.
+    </footer>
+
+    <script>
+        const API_BASE = 'http://localhost:3459';
+
+        // Auto-resize textarea
+        document.querySelectorAll('textarea').forEach(textarea => {
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+            });
+        });
+
+        function setQuery(text) {
+            document.getElementById('searchInput').value = text;
+            document.getElementById('searchInput').focus();
+        }
+
+        async function submitQuery() {
+            const input = document.getElementById('searchInput');
+            const query = input.value.trim();
+            if (!query) return;
+
+            // Switch to chat interface
+            document.getElementById('hero').style.display = 'none';
+            document.getElementById('chatInterface').classList.add('active');
+            document.getElementById('inputFixed').classList.add('active');
+
+            // Add user message
+            addMessage(query, 'user');
+            input.value = '';
+            input.style.height = 'auto';
+
+            // Show loading
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_BASE}/api/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: query })
+                });
+
+                const data = await response.json();
+                removeLoading();
+                addMessage(data.content, 'assistant');
+            } catch (error) {
+                removeLoading();
+                addMessage('Sorry, I encountered an error. Please try again.', 'assistant');
+            }
+        }
+
+        function addMessage(content, type) {
+            const container = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const avatarIcon = type === 'user' ? '👤' : '⚡';
+            const author = type === 'user' ? 'You' : 'Hey Amp';
+            
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    <div class="message-avatar">${avatarIcon}</div>
+                    <span class="message-author">${author}</span>
+                </div>
+                <div class="message-content">${content.replace(/\n/g, '<br>')}</div>
+            `;
+            
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showLoading() {
+            const container = document.getElementById('messages');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'loading';
+            loadingDiv.id = 'loadingIndicator';
+            loadingDiv.innerHTML = `
+                <div class="loading-dots">
+                    <div class="loading-dot"></div>
+                    <div class="loading-dot"></div>
+                    <div class="loading-dot"></div>
+                </div>
+                <span>Thinking...</span>
+            `;
+            container.appendChild(loadingDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function removeLoading() {
+            const loading = document.getElementById('loadingIndicator');
+            if (loading) loading.remove();
+        }
+
+        // Handle enter key
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                submitQuery();
+            }
+        });
+    </script>
+</body>
+</html>

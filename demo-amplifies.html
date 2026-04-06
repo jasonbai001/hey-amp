@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hey Amp + Amplifies AI - 26 Agents at Your Service</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #12121a 50%, #0f0f1a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            background: rgba(10,10,15,0.9);
+            backdrop-filter: blur(20px);
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo {
+            font-size: 28px;
+        }
+        
+        .brand-text {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #fff, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .brand-subtitle {
+            font-size: 12px;
+            color: #8b949e;
+            margin-left: 8px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .header-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #8b949e;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .header-btn:hover {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+        
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: rgba(0,255,136,0.1);
+            border-radius: 20px;
+            border: 1px solid rgba(0,255,136,0.3);
+            font-size: 13px;
+            color: #00ff88;
+        }
+        
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+        
+        /* Agent Grid */
+        .agent-panel {
+            display: none;
+            padding: 20px;
+            background: rgba(10,10,15,0.95);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .agent-panel.active {
+            display: block;
+        }
+        
+        .agent-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .agent-panel-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .agent-count {
+            background: rgba(0,212,255,0.2);
+            color: #00d4ff;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+        
+        .agent-category {
+            margin-bottom: 20px;
+        }
+        
+        .agent-category-title {
+            font-size: 14px;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .agent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+        }
+        
+        .agent-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        
+        .agent-card:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(0,212,255,0.5);
+            transform: translateY(-2px);
+        }
+        
+        .agent-card.active {
+            background: rgba(0,212,255,0.15);
+            border-color: #00d4ff;
+        }
+        
+        .agent-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .agent-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .agent-role {
+            font-size: 11px;
+            color: #8b949e;
+        }
+        
+        /* Chat Container */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 240px;
+        }
+        
+        .message {
+            display: flex;
+            margin-bottom: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message.amp {
+            justify-content: flex-start;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin: 0 10px;
+            flex-shrink: 0;
+        }
+        
+        .message.amp .avatar {
+            background: linear-gradient(135deg, rgba(0,212,255,0.3), rgba(139,92,246,0.3));
+        }
+        
+        .message.user .avatar {
+            background: rgba(139,92,246,0.3);
+        }
+        
+        .bubble {
+            max-width: 75%;
+            padding: 16px 20px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        .message.user .bubble {
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message.amp .bubble {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message-time {
+            font-size: 11px;
+            color: #8b949e;
+            margin-top: 8px;
+        }
+        
+        .agent-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0,212,255,0.15);
+            border: 1px solid rgba(0,212,255,0.3);
+            color: #00d4ff;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        
+        .quick-reply {
+            background: rgba(0,212,255,0.15);
+            border: 1px solid rgba(0,212,255,0.3);
+            color: #00d4ff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quick-reply:hover {
+            background: rgba(0,212,255,0.25);
+        }
+        
+        .capabilities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        
+        .capability {
+            background: rgba(139,92,246,0.15);
+            color: #8b5cf6;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+        }
+        
+        /* Input Area */
+        .input-area {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10,10,15,0.98);
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding: 16px 20px;
+            padding-bottom: 30px;
+        }
+        
+        .active-agent-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding: 10px 16px;
+            background: rgba(0,212,255,0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(0,212,255,0.2);
+        }
+        
+        .active-agent-bar.hidden {
+            display: none;
+        }
+        
+        .active-agent-icon {
+            font-size: 20px;
+        }
+        
+        .active-agent-name {
+            font-weight: 600;
+            color: #00d4ff;
+        }
+        
+        .active-agent-role {
+            font-size: 12px;
+            color: #8b949e;
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+        
+        .quick-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            flex-shrink: 0;
+            padding: 10px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+        
+        .quick-action:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .quick-action-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .quick-action-label {
+            font-size: 11px;
+            color: #8b949e;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 8px 8px 8px 20px;
+        }
+        
+        .input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        .input-wrapper input::placeholder {
+            color: #8b949e;
+        }
+        
+        .mic-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #00d4ff, #8b5cf6);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        /* Demo Badge */
+        .demo-badge {
+            position: fixed;
+            top: 80px;
+            left: 20px;
+            background: linear-gradient(135deg, rgba(0,212,255,0.3), rgba(139,92,246,0.3));
+            border: 1px solid rgba(0,212,255,0.5);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-badge">🚀 Amplifies AI 集成版</div>
+    
+    <header class="header">
+        <div class="brand">
+            <span class="logo">🚀</span>
+            <span class="brand-text">Hey Amp</span>
+            <span class="brand-subtitle">+ 26 AI Agents</span>
+        </div>
+        <div class="header-actions">
+            <button class="header-btn" onclick="toggleAgentPanel()">🤖 选择 Agent</button>
+            <div class="status">
+                <span class="pulse-dot"></span>
+                <span>26 Agents Ready</span>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Agent Selection Panel -->
+    <div class="agent-panel" id="agentPanel">
+        <div class="agent-panel-header">
+            <span class="agent-panel-title">🎯 选择专业 Agent</span>
+            <span class="agent-count">26 Agents</span>
+        </div>
+        
+        <div id="agentCategories"></div>
+    </div>
+    
+    <div class="chat-container" id="chatContainer">
+        <!-- Welcome Message -->
+        <div class="message amp">
+            <div class="avatar">🤖</div>
+            <div class="bubble">
+                <div class="agent-badge">🎭 Orchestrator</div>
+                <div>欢迎！我是 Hey Amp，现在集成了 <strong>Amplifies AI</strong> 的 26 个专业 Agent。</div>
+                <div style="margin-top: 12px;">🎯 <strong>智能路由</strong>：直接告诉我您的需求，我会自动调用最合适的 Agent</div>
+                <div>🤖 <strong>手动选择</strong>：点击右上角"选择 Agent"查看全部 26 个 Agent</div>
+                <div style="margin-top: 16px; font-size: 14px; color: #8b949e;">试试说：</div>
+                <div class="quick-replies">
+                    <span class="quick-reply" onclick="sendQuickReply('帮我分析竞争对手')">🔍 分析竞争对手</span>
+                    <span class="quick-reply" onclick="sendQuickReply('写个小红书文案')">✍️ 写小红书文案</span>
+                    <span class="quick-reply" onclick="sendQuickReply('生成产品图片')">🖼️ 生成产品图</span>
+                    <span class="quick-reply" onclick="sendQuickReply('制定内容策略')">📊 内容策略</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="input-area">
+        <div class="active-agent-bar hidden" id="activeAgentBar">
+            <span class="active-agent-icon" id="activeAgentIcon">🤖</span>
+            <div>
+                <div class="active-agent-name" id="activeAgentName">Orchestrator</div>
+                <div class="active-agent-role" id="activeAgentRole">协调员</div>
+            </div>
+        </div>
+        
+        <div class="quick-actions" id="quickActions"></div>
+        
+        <div class="input-wrapper">
+            <button class="mic-btn">🎙️</button>
+            <input type="text" id="messageInput" placeholder="描述您的需求，我会自动选择最佳 Agent..." onkeypress="handleKeyPress(event)">
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+    
+    <script>
+        // Agent 数据
+        const agents = {
+            core: [
+                { key: 'orchestrator', icon: '🎭', name: 'Orchestrator', role: '协调员', desc: '协调所有 Agent 工作' },
+                { key: 'proactive', icon: '🎯', name: 'Proactive', role: '主动助理', desc: '智能提醒和预测' },
+                { key: 'memory', icon: '🧠', name: 'Memory', role: '记忆系统', desc: '长期记忆管理' },
+                { key: 'a2a', icon: '🤝', name: 'A2A Protocol', role: '协作协议', desc: 'Agent 间通信' }
+            ],
+            tools: [
+                { key: 'factory', icon: '🏭', name: 'Agent Factory', role: 'Agent工厂', desc: '生成新 Agent' },
+                { key: 'composer', icon: '🧩', name: 'Composer', role: '功能组合器', desc: '组合功能模块' },
+                { key: 'pipeline', icon: '⚡', name: 'Pipeline', role: '并行管道', desc: '加速任务执行' }
+            ],
+            business: [
+                { key: 'researcher', icon: '🔍', name: 'Researcher', role: '研究员', desc: '市场和竞品分析' },
+                { key: 'copywriter', icon: '✍️', name: 'Copywriter', role: '文案策划', desc: '内容创作' },
+                { key: 'designer', icon: '🎨', name: 'Designer', role: '设计师', desc: '视觉设计' },
+                { key: 'customerSuccess', icon: '💬', name: 'Customer Success', role: '客户成功', desc: '客户关系' },
+                { key: 'creativeDirector', icon: '🎬', name: 'Creative Director', role: '创意总监', desc: '创意策略' },
+                { key: 'security', icon: '🔒', name: 'Security', role: '安全专家', desc: '安全合规' }
+            ],
+            content: [
+                { key: 'videoProducer', icon: '🎬', name: 'Video Producer', role: '视频制作', desc: '视频创作' },
+                { key: 'dataAnalyst', icon: '📊', name: 'Data Analyst', role: '数据分析师', desc: '数据分析' },
+                { key: 'seo', icon: '🔍', name: 'SEO Specialist', role: 'SEO专家', desc: '搜索优化' },
+                { key: 'socialMedia', icon: '📱', name: 'Social Media', role: '社媒经理', desc: '社媒运营' },
+                { key: 'contentStrategist', icon: '🎯', name: 'Content Strategist', role: '内容策略', desc: '内容规划' },
+                { key: 'visualDesigner', icon: '🖼️', name: 'Visual Designer', role: '视觉设计师', desc: 'AI图像生成' },
+                { key: 'adOptimizer', icon: '💰', name: 'Ad Optimizer', role: '广告优化师', desc: '广告投放' },
+                { key: 'trendCurator', icon: '📈', name: 'Trend Curator', role: '趋势策展人', desc: '热点追踪' }
+            ],
+            sales: [
+                { key: 'salesDev', icon: '💼', name: 'Sales Dev', role: '销售开发', desc: '潜在客户开发' },
+                { key: 'accountExecutive', icon: '🤝', name: 'Account Executive', role: '客户经理', desc: '客户维护' },
+                { key: 'salesEngineer', icon: '🔧', name: 'Sales Engineer', role: '销售工程师', desc: '技术支持' },
+                { key: 'marketingManager', icon: '📢', name: 'Marketing Manager', role: '营销经理', desc: '营销活动' },
+                { key: 'buddy', icon: '🐙', name: 'Buddy', role: 'AI伙伴', desc: '专属助手' }
+            ]
+        };
+        
+        const agentResponses = {
+            'researcher': {
+                greeting: '🔍 Researcher 已接管！正在为您收集市场情报...',
+                capabilities: ['竞品分析', '市场调研', '趋势报告'],
+                reply: '根据分析，您的竞争对手最近推出了新功能，建议我们加快产品迭代。需要我生成详细报告吗？'
+            },
+            'copywriter': {
+                greeting: '✍️ Copywriter 已接管！让我为您创作精彩内容...',
+                capabilities: ['文案撰写', '内容优化', '多平台适配'],
+                reply: '📝 小红书文案已生成：<br><br>"打工人必备神器！这个AI助理帮我每天省下2小时⏰<br><br>姐妹们！最近发现了一个超实用的AI助理，简直是打工人的救星！<br><br>✅ 自动记录会议要点<br>✅ 智能提醒待办事项<br>✅ 一键生成日报<br><br>用了之后效率直接翻倍，老板都夸我变厉害了😎<br><br>#打工人 #效率工具 #AI助理 #职场神器"<br><br>需要我调整风格或生成其他平台的版本吗？'
+            },
+            'visualDesigner': {
+                greeting: '🖼️ Visual Designer 已接管！AI 图像生成准备就绪...',
+                capabilities: ['图像生成', '风格迁移', '批量处理'],
+                reply: '✨ 产品概念图已生成！<br><br>我为您设计了3个版本：<br>1️⃣ 极简科技风 - 适合B端客户<br>2️⃣ 温暖生活风 - 适合C端用户<br>3️⃣ 未来科幻风 - 适合发布会<br><br>🎨 图像已保存，需要我调整风格或生成更多变体吗？'
+            },
+            'dataAnalyst': {
+                greeting: '📊 Data Analyst 已接管！数据中的秘密即将揭晓...',
+                capabilities: ['数据清洗', '可视化', '预测模型'],
+                reply: '📈 数据分析完成！<br><br>关键发现：<br>• 用户活跃度本周提升 23%<br>• 转化率在周三达到峰值<br>• 移动端访问量占比 67%<br><br>💡 建议：优化移动端体验，周三推送重要内容<br><br>需要我生成详细的数据可视化报告吗？'
+            },
+            'seo': {
+                greeting: '🔍 SEO Specialist 已接管！让您的内容登上搜索榜首...',
+                capabilities: ['关键词研究', '内容优化', '排名监控'],
+                reply: '🔎 SEO 分析完成！<br><br>推荐关键词：<br>• 主关键词：AI个人助理（搜索量：12,000/月）<br>• 长尾词：打工人效率工具（搜索量：3,400/月）<br>• 竞品词：智能提醒app（搜索量：8,900/月）<br><br>📈 预计优化后可提升 40% 自然流量<br><br>需要我制定详细的 SEO 策略吗？'
+            },
+            'default': {
+                greeting: '🎭 Orchestrator 正在协调最佳 Agent 为您服务...',
+                capabilities: ['智能路由', '任务分配', '结果整合'],
+                reply: '收到！我已经理解了您的需求。让我协调相关 Agent 为您提供最佳解决方案。<br><br>💡 建议：<br>1. 明确您的具体目标<br>2. 提供相关背景信息<br>3. 设定预期时间框架<br><br>需要我立即开始执行吗？'
+            }
+        };
+        
+        let activeAgent = null;
+        
+        // 初始化 Agent 面板
+        function initAgentPanel() {
+            const container = document.getElementById('agentCategories');
+            const categories = {
+                core: '🔧 核心架构',
+                tools: '🛠️ 开发工具',
+                business: '💼 业务团队',
+                content: '📝 内容团队',
+                sales: '💰 销售团队'
+            };
+            
+            Object.entries(categories).forEach(([key, title]) => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'agent-category';
+                categoryDiv.innerHTML = `
+                    <div class="agent-category-title">${title}</div>
+                    <div class="agent-grid" id="grid-${key}"></div>
+                `;
+                container.appendChild(categoryDiv);
+                
+                const grid = categoryDiv.querySelector('.agent-grid');
+                agents[key].forEach(agent => {
+                    const card = document.createElement('div');
+                    card.className = 'agent-card';
+                    card.innerHTML = `
+                        <div class="agent-icon">${agent.icon}</div>
+                        <div class="agent-name">${agent.name}</div>
+                        <div class="agent-role">${agent.role}</div>
+                    `;
+                    card.onclick = () => selectAgent(agent);
+                    grid.appendChild(card);
+                });
+            });
+        }
+        
+        // 初始化快捷操作
+        function initQuickActions() {
+            const container = document.getElementById('quickActions');
+            const actions = [
+                { icon: '🔍', label: '研究', agent: 'researcher', color: 'rgba(0,212,255,0.1)' },
+                { icon: '✍️', label: '文案', agent: 'copywriter', color: 'rgba(139,92,246,0.1)' },
+                { icon: '🖼️', label: '设计', agent: 'visualDesigner', color: 'rgba(0,255,136,0.1)' },
+                { icon: '📊', label: '数据', agent: 'dataAnalyst', color: 'rgba(255,149,0,0.1)' },
+                { icon: '🔍', label: 'SEO', agent: 'seo', color: 'rgba(255,68,68,0.1)' },
+                { icon: '📱', label: '社媒', agent: 'socialMedia', color: 'rgba(0,212,255,0.1)' }
+            ];
+            
+            actions.forEach(action => {
+                const div = document.createElement('div');
+                div.className = 'quick-action';
+                div.innerHTML = `
+                    <div class="quick-action-icon" style="background: ${action.color}">${action.icon}</div>
+                    <span class="quick-action-label">${action.label}</span>
+                `;
+                div.onclick = () => {
+                    const agent = Object.values(agents).flat().find(a => a.key === action.agent);
+                    if (agent) selectAgent(agent);
+                };
+                container.appendChild(div);
+            });
+        }
+        
+        // 选择 Agent
+        function selectAgent(agent) {
+            activeAgent = agent;
+            document.getElementById('activeAgentBar').classList.remove('hidden');
+            document.getElementById('activeAgentIcon').textContent = agent.icon;
+            document.getElementById('activeAgentName').textContent = agent.name;
+            document.getElementById('activeAgentRole').textContent = agent.role;
+            document.getElementById('agentPanel').classList.remove('active');
+            
+            // 添加系统消息
+            const response = agentResponses[agent.key] || agentResponses['default'];
+            addMessage(response.greeting, false, agent.icon, agent.name, response.capabilities);
+        }
+        
+        // 切换 Agent 面板
+        function toggleAgentPanel() {
+            document.getElementById('agentPanel').classList.toggle('active');
+        }
+        
+        // 添加消息
+        function addMessage(text, isUser = false, icon = '🤖', name = 'Amp', capabilities = []) {
+            const container = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'amp'}`;
+            
+            const time = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+            
+            let capsHtml = '';
+            if (capabilities.length > 0) {
+                capsHtml = `<div class="capabilities">${capabilities.map(c => `<span class="capability">${c}</span>`).join('')}</div>`;
+            }
+            
+            if (isUser) {
+                messageDiv.innerHTML = `
+                    <div class="bubble">${text}<div class="message-time">${time}</div></div>
+                    <div class="avatar">👤</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="avatar">${icon}</div>
+                    <div class="bubble">
+                        <div class="agent-badge">${icon} ${name}</div>
+                        <div>${text}</div>
+                        ${capsHtml}
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            }
+            
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        // 智能路由
+        function routeToAgent(input) {
+            const lower = input.toLowerCase();
+            const keywords = {
+                'researcher': ['研究', '分析', '调研', '竞品', '市场'],
+                'copywriter': ['文案', '写作', '内容', '文章', '小红书'],
+                'designer': ['设计', 'UI', '品牌', '视觉'],
+                'visualDesigner': ['图片', '图像', '生成', 'AI绘画', '画图'],
+                'dataAnalyst': ['数据', '分析', '报表', '统计', '可视化'],
+                'seo': ['SEO', '关键词', '排名', '搜索', '优化'],
+                'socialMedia': ['社媒', '微博', '小红书', '抖音', '运营']
+            };
+            
+            for (const [agent, words] of Object.entries(keywords)) {
+                if (words.some(w => lower.includes(w))) {
+                    return agent;
+                }
+            }
+            return 'default';
+        }
+        
+        // 发送消息
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            addMessage(text, true);
+            input.value = '';
+            
+            // 智能路由
+            setTimeout(() => {
+                if (activeAgent) {
+                    const response = agentResponses[activeAgent.key] || agentResponses['default'];
+                    addMessage(response.reply, false, activeAgent.icon, activeAgent.name);
+                } else {
+                    const agentKey = routeToAgent(text);
+                    const response = agentResponses[agentKey] || agentResponses['default'];
+                    const agent = Object.values(agents).flat().find(a => a.key === agentKey) || { icon: '🤖', name: 'Orchestrator' };
+                    addMessage(response.reply, false, agent.icon, agent.name, response.capabilities);
+                }
+            }, 600);
+        }
+        
+        // 快捷回复
+        function sendQuickReply(text) {
+            document.getElementById('messageInput').value = text;
+            sendMessage();
+        }
+        
+        // 键盘事件
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') sendMessage();
+        }
+        
+        // 初始化
+        initAgentPanel();
+        initQuickActions();
+    </script>
+</body>
+</html>

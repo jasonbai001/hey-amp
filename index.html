@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hey Amp - Voice & Vision AI</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg: #0d0d0d;
+            --bg-secondary: #141414;
+            --accent: #22d3ee;
+            --recording: #ef4444;
+            --text: #fafafa;
+            --text-secondary: #a3a3a3;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Voice Waves Background */
+        .voice-waves {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1;
+        }
+
+        .voice-waves.active { opacity: 1; }
+
+        .wave {
+            position: absolute;
+            left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 2px solid rgba(34, 211, 238, 0.3);
+            animation: expand 2s ease-out infinite;
+        }
+
+        .wave:nth-child(1) { animation-delay: 0s; width: 100px; height: 100px; }
+        .wave:nth-child(2) { animation-delay: 0.6s; width: 200px; height: 200px; }
+        .wave:nth-child(3) { animation-delay: 1.2s; width: 300px; height: 300px; }
+
+        @keyframes expand {
+            0% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(3); }
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 60px;
+            background: rgba(13, 13, 13, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid #262626;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .logo svg { width: 28px; height: 28px; }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 40px; height: 40px;
+            background: var(--bg-secondary);
+            border: 1px solid #262626;
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .icon-btn.recording {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--recording);
+            color: var(--recording);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 20px 5px rgba(239, 68, 68, 0.4); }
+        }
+
+        /* Main */
+        .main {
+            padding-top: 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Hero */
+        .hero {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .hero-logo {
+            width: 100px; height: 100px;
+            margin-bottom: 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero-title {
+            font-size: 40px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .hero-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        /* Voice Status */
+        .voice-status {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: rgba(34, 211, 238, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 50px;
+            color: var(--accent);
+        }
+
+        .voice-status.active { display: flex; }
+        .voice-status.recording {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--recording);
+            color: var(--recording);
+        }
+
+        /* Search */
+        .search-container {
+            width: 100%;
+            position: relative;
+        }
+
+        .search-box {
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 1px solid #262626;
+            border-radius: 16px;
+            padding: 16px 60px 16px 20px;
+            font-size: 16px;
+            color: var(--text);
+            outline: none;
+            resize: none;
+            min-height: 56px;
+        }
+
+        .search-box:focus {
+            border-color: var(--accent);
+        }
+
+        .submit-btn {
+            position: absolute;
+            right: 8px; top: 8px;
+            width: 40px; height: 40px;
+            background: var(--accent);
+            border: none;
+            border-radius: 12px;
+            color: var(--bg);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .mode-btn {
+            padding: 6px 14px;
+            background: transparent;
+            border: 1px solid #262626;
+            border-radius: 20px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .mode-btn.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(34, 211, 238, 0.1);
+        }
+
+        /* Voice Button */
+        .voice-btn {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 72px; height: 72px;
+            background: var(--accent);
+            border: none;
+            border-radius: 50%;
+            color: var(--bg);
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(34, 211, 238, 0.3);
+            z-index: 50;
+        }
+
+        .voice-btn.recording {
+            background: var(--recording);
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        .quick-action {
+            padding: 10px 18px;
+            background: var(--bg-secondary);
+            border: 1px solid #262626;
+            border-radius: 20px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-action:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Hardware Panel */
+        .hardware-panel {
+            display: none;
+            position: fixed;
+            right: 0; top: 60px; bottom: 0;
+            width: 300px;
+            background: var(--bg-secondary);
+            border-left: 1px solid #262626;
+            padding: 20px;
+            z-index: 90;
+            overflow-y: auto;
+        }
+
+        .hardware-panel.active { display: block; }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .device-item {
+            padding: 16px;
+            background: #1a1a1a;
+            border: 1px solid #262626;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .device-item:hover {
+            border-color: var(--accent);
+        }
+
+        .device-icon { font-size: 24px; margin-bottom: 8px; }
+        .device-name { font-weight: 500; margin-bottom: 4px; }
+        .device-status { font-size: 12px; color: var(--text-secondary); }
+
+        /* Visual Preview */
+        .visual-preview {
+            display: none;
+            margin: 20px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #262626;
+        }
+
+        .visual-preview.active { display: block; }
+        .visual-preview img { width: 100%; max-height: 300px; object-fit: cover; }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 20px;
+            left: 0; right: 0;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Voice Waves -->
+    <div class="voice-waves" id="voiceWaves">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <svg viewBox="0 0 100 100" fill="none">
+                <defs>
+                    <linearGradient id="rg" x1="50%" y1="0%" x2="50%" y2="100%">
+                        <stop offset="0%" style="stop-color:#22d3ee"/>
+                        <stop offset="100%" style="stop-color:#0891b2"/>
+                    </linearGradient>
+                    <linearGradient id="fg" x1="50%" y1="100%" x2="50%" y2="0%">
+                        <stop offset="0%" style="stop-color:#f97316"/>
+                        <stop offset="100%" style="stop-color:#22d3ee"/>
+                    </linearGradient>
+                </defs>
+                <path d="M50 8L20 75L35 75L42 58L58 58L65 75L80 75L50 8Z" fill="url(#rg)"/>
+                <path d="M50 28L60 52L40 52L50 28Z" fill="#0d0d0d"/>
+                <rect x="38" y="52" width="24" height="6" fill="url(#rg)"/>
+                <path d="M42 76L50 92L58 76L54 76L50 84L46 76L42 76Z" fill="url(#fg)"/>
+                <circle cx="50" cy="38" r="6" fill="#0d0d0d"/>
+                <circle cx="50" cy="38" r="4" fill="#22d3ee" opacity="0.6"/>
+            </svg>
+            <span>Hey Amp</span>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" id="voiceToggle" onclick="toggleVoice()" title="Voice">🎤</button>
+            <button class="icon-btn" onclick="openCamera()" title="Camera">📷</button>
+            <button class="icon-btn" onclick="toggleHardware()" title="Hardware">🔌</button>
+        </div>
+    </header>
+
+    <!-- Hardware Panel -->
+    <aside class="hardware-panel" id="hardwarePanel">
+        <div class="panel-title">🔗 Connected Devices</div>
+        <div class="device-item">
+            <div class="device-icon">📱</div>
+            <div class="device-name">iPhone 15 Pro</div>
+            <div class="device-status">Connected • Voice & Vision</div>
+        </div>
+        <div class="device-item">
+            <div class="device-icon">⌚</div>
+            <div class="device-name">Apple Watch</div>
+            <div class="device-status">Tap to connect</div>
+        </div>
+        <div class="device-item">
+            <div class="device-icon">👓</div>
+            <div class="device-name">Smart Glasses</div>
+            <div class="device-status">Tap to connect</div>
+        </div>
+        <div class="device-item">
+            <div class="device-icon">🎧</div>
+            <div class="device-name">AirPods Pro</div>
+            <div class="device-status">Tap to connect</div>
+        </div>
+        <div class="device-item">
+            <div class="device-icon">🏠</div>
+            <div class="device-name">Smart Home</div>
+            <div class="device-status">Tap to connect</div>
+        </div>
+        <div class="device-item">
+            <div class="device-icon">🚗</div>
+            <div class="device-name">Tesla Model 3</div>
+            <div class="device-status">Tap to connect</div>
+        </div>
+    </aside>
+
+    <!-- Visual Preview -->
+    <div class="visual-preview" id="visualPreview">
+        <img id="previewImg" src="" alt="Preview">
+    </div>
+
+    <!-- Main -->
+    <main class="main">
+        <!-- Voice Status -->
+        <div class="voice-status" id="voiceStatus">
+            <span>🎤</span>
+            <span id="vst">Listening for "Hey Amp"...</span>
+        </div>
+
+        <!-- Hero -->
+        <section class="hero" id="hero">
+            <svg class="hero-logo" viewBox="0 0 100 100" fill="none">
+                <path d="M50 8L20 75L35 75L42 58L58 58L65 75L80 75L50 8Z" fill="url(#rg)"/>
+                <path d="M50 28L60 52L40 52L50 28Z" fill="#0d0d0d"/>
+                <rect x="38" y="52" width="24" height="6" fill="url(#rg)"/>
+                <path d="M42 76L50 92L58 76L54 76L50 84L46 76L42 76Z" fill="url(#fg)"/>
+                <circle cx="50" cy="38" r="6" fill="#0d0d0d"/>
+                <circle cx="50" cy="38" r="4" fill="#22d3ee" opacity="0.6"/>
+            </svg>
+            <h1 class="hero-title">What do you want to know?</h1>
+            <p class="hero-subtitle">Say "Hey Amp" or tap the microphone to start</p>
+            
+            <div class="search-container">
+                <textarea class="search-box" id="searchInput" placeholder="Ask anything..." rows="1"></textarea>
+                <button class="submit-btn" onclick="submit()">→</button>
+                <div class="mode-selector">
+                    <button class="mode-btn active">💬 Chat</button>
+                    <button class="mode-btn">🎤 Voice</button>
+                    <button class="mode-btn">👁️ Vision</button>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <button class="quick-action" onclick="quick('Write a blog post')">✍️ Write</button>
+                <button class="quick-action" onclick="quick('Analyze image')">👁️ Vision</button>
+                <button class="quick-action" onclick="quick('Weather today')">🌤️ Weather</button>
+                <button class="quick-action" onclick="quick('Set reminder')">⏰ Reminder</button>
+            </div>
+        </section>
+
+        <!-- Voice Button -->
+        <button class="voice-btn" id="voiceBtn" onclick="toggleRecord()">🎤</button>
+    </main>
+
+    <footer class="footer">
+        Say "Hey Amp" to wake • Press and hold spacebar for voice
+    </footer>
+
+    <!-- Hidden Inputs -->
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)">
+
+    <script>
+        // API URL - auto-detect or use default
+        const API_BASE = window.API_BASE || 'http://localhost:3459';
+        let isRecording = false;
+        let recognition = null;
+        let wakeRecognition = null;
+
+        // Init Speech Recognition
+        if ('webkitSpeechRecognition' in window) {
+            const SpeechRecognition = window.webkitSpeechRecognition;
+            
+            // Main recognition
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+
+            recognition.onresult = (e) => {
+                const t = e.results[0][0].transcript;
+                document.getElementById('searchInput').value = t;
+                if (e.results[0].isFinal) {
+                    stopRecord();
+                    submit();
+                }
+            };
+
+            recognition.onend = () => { if (isRecording) stopRecord(); };
+
+            // Wake word detection
+            wakeRecognition = new SpeechRecognition();
+            wakeRecognition.continuous = true;
+            wakeRecognition.interimResults = true;
+            wakeRecognition.lang = 'en-US';
+
+            wakeRecognition.onresult = (e) => {
+                const t = e.results[e.results.length-1][0].transcript.toLowerCase();
+                if (t.includes('hey amp') || t.includes('heyamp')) {
+                    document.getElementById('voiceStatus').classList.add('active');
+                    setTimeout(() => document.getElementById('voiceStatus').classList.remove('active'), 3000);
+                    startRecord();
+                }
+            };
+
+            wakeRecognition.start();
+            console.log('Wake word: "Hey Amp"');
+        }
+
+        function toggleRecord() {
+            isRecording ? stopRecord() : startRecord();
+        }
+
+        function startRecord() {
+            if (!recognition) return alert('Speech recognition not supported');
+            isRecording = true;
+            document.getElementById('voiceBtn').classList.add('recording');
+            document.getElementById('voiceWaves').classList.add('active');
+            document.getElementById('voiceStatus').classList.add('active', 'recording');
+            document.getElementById('vst').textContent = 'Recording...';
+            recognition.start();
+        }
+
+        function stopRecord() {
+            isRecording = false;
+            document.getElementById('voiceBtn').classList.remove('recording');
+            document.getElementById('voiceWaves').classList.remove('active');
+            document.getElementById('voiceStatus').classList.remove('active', 'recording');
+            recognition.stop();
+        }
+
+        function toggleVoice() {
+            document.getElementById('voiceToggle').classList.toggle('active');
+        }
+
+        function toggleHardware() {
+            document.getElementById('hardwarePanel').classList.toggle('active');
+        }
+
+        function openCamera() {
+            document.getElementById('cameraInput').click();
+        }
+
+        function handleFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            document.getElementById('previewImg').src = url;
+            document.getElementById('visualPreview').classList.add('active');
+        }
+
+        function quick(text) {
+            document.getElementById('searchInput').value = text;
+            submit();
+        }
+
+        async function submit() {
+            const input = document.getElementById('searchInput');
+            const q = input.value.trim();
+            if (!q) return;
+            
+            // Show loading state
+            const btn = document.querySelector('.submit-btn');
+            btn.textContent = '...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: q })
+                });
+                
+                const data = await response.json();
+                
+                // Display response
+                showResponse(data.content);
+                input.value = '';
+            } catch (error) {
+                showResponse('Sorry, I encountered an error: ' + error.message);
+            } finally {
+                btn.textContent = '→';
+                btn.disabled = false;
+            }
+        }
+        
+        function showResponse(content) {
+            // Create response overlay
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0; left: 0; right: 0; bottom: 0;
+                background: rgba(0,0,0,0.9);
+                z-index: 1000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 40px;
+            `;
+            
+            const box = document.createElement('div');
+            box.style.cssText = `
+                background: #141414;
+                border: 1px solid #262626;
+                border-radius: 16px;
+                padding: 30px;
+                max-width: 600px;
+                width: 100%;
+                max-height: 80vh;
+                overflow-y: auto;
+            `;
+            
+            box.innerHTML = `
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+                    <div style="width:32px;height:32px;background:linear-gradient(135deg,#22d3ee,#0891b2);border-radius:8px;display:flex;align-items:center;justify-content:center;">⚡</div>
+                    <span style="font-weight:600;">Hey Amp</span>
+                </div>
+                <div style="line-height:1.7;color:#fafafa;">${content.replace(/\n/g, '<br>')}</div>
+                <button onclick="this.closest('.overlay').remove()" style="margin-top:20px;padding:10px 20px;background:#22d3ee;border:none;border-radius:8px;color:#000;cursor:pointer;">Close</button>
+            `;
+            
+            overlay.className = 'overlay';
+            overlay.appendChild(box);
+            document.body.appendChild(overlay);
+        }
+
+        // Spacebar for voice
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                if (!isRecording) startRecord();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.code === 'Space' && isRecording) {
+                stopRecord();
+            }
+        });
+    </script>
+</body>
+</html>

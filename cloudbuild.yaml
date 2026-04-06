@@ -1,0 +1,55 @@
+steps:
+  # Build the container image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/hey-amp-api:$SHORT_SHA'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/hey-amp-api:latest'
+      - '.'
+  
+  # Push the container image to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/hey-amp-api:$SHORT_SHA'
+  
+  # Deploy container image to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'hey-amp-api'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/hey-amp-api:$SHORT_SHA'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--set-env-vars'
+      - 'GEMINI_API_KEY=${_GEMINI_API_KEY}'
+      - '--memory'
+      - '512Mi'
+      - '--cpu'
+      - '1'
+      - '--concurrency'
+      - '80'
+      - '--max-instances'
+      - '10'
+      - '--min-instances'
+      - '0'
+
+# Store images in Google Container Registry
+images:
+  - 'gcr.io/$PROJECT_ID/hey-amp-api:$SHORT_SHA'
+  - 'gcr.io/$PROJECT_ID/hey-amp-api:latest'
+
+# Substitutions (provided during build)
+substitutions:
+  _GEMINI_API_KEY: ''
+
+options:
+  logging: CLOUD_LOGGING_ONLY
